@@ -56,7 +56,8 @@ RactiveCodePane = Ractive.extend({
     complete: ->
       @_setupCtrlS()
       CodeMirror.registerHelper('hint', 'fromList', @_netlogoHintHelper)
-      @_setupAutoComplete(@_autoCompleteWords())
+      @_registerHintWords()
+      @_setupAutoComplete()
       @_jumpToCode()
       @_jumpToProcedure()
       @_computeProcedureOptions()
@@ -66,7 +67,7 @@ RactiveCodePane = Ractive.extend({
     # (Context, "user" | "system" | "blur") => Unit
     recompile: (_, source) ->
       @clearErrors()
-      @_setupAutoComplete(@_autoCompleteWords())
+      @_registerHintWords()
       if source isnt 'blur'
         @findComponent('codeContainer').focus()
       return
@@ -180,8 +181,11 @@ RactiveCodePane = Ractive.extend({
       .map(   (kw) -> kw.replace("\\", ""))
     Object.keys(CodeUtils.findProcedureNames(@get('code'), 'lower')).concat(supportedKeywords)
 
-  _setupAutoComplete: (hintList) ->
-    CodeMirror.registerHelper('hintWords', 'netlogo', hintList)
+  _registerHintWords: ->
+    CodeMirror.registerHelper('hintWords', 'netlogo', @_autoCompleteWords())
+    return
+
+  _setupAutoComplete: ->
     editor = @findComponent('codeContainer').getEditor()
     if editor?
       editor.on('keyup', (cm, event) =>

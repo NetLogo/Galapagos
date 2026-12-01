@@ -40,8 +40,11 @@ RactiveModelCodeComponent = Ractive.extend({
     @findComponent('codeEditor').setCode(code)
     return
 
-  setupAutoComplete: (hintList) ->
-    CodeMirror.registerHelper('hintWords', 'netlogo', hintList)
+  registerHintWords: ->
+    CodeMirror.registerHelper('hintWords', 'netlogo', @autoCompleteWords())
+    return
+
+  setupAutoComplete: ->
     editor = @findComponent('codeEditor').getEditor()
     editor.on('keyup', (cm, event) =>
       if not cm.state.completionActive and event.keyCode > 64 and event.keyCode < 91 and @get('autoCompleteStatus')
@@ -163,7 +166,8 @@ RactiveModelCodeComponent = Ractive.extend({
   on: {
     'complete': (_) ->
       CodeMirror.registerHelper('hint', 'fromList', @netLogoHintHelper)
-      @setupAutoComplete(@autoCompleteWords())
+      @registerHintWords()
+      @setupAutoComplete()
       @setupCodeUsagePopup()
       @jumpToProcedure()
       @jumpToCode()
@@ -181,7 +185,7 @@ RactiveModelCodeComponent = Ractive.extend({
       return
 
     'recompile': (_) ->
-      @setupAutoComplete(@autoCompleteWords())
+      @registerHintWords()
       @refocus()
       return
 
