@@ -29,8 +29,10 @@ RactiveModelTitle = RactiveContextable.extend({
       if @get('isEditing')
         oldName = @get('title')
         newName = prompt("Enter a new name for your model", oldName)
-        @set('title', defaultOnEmpty(newName) ? oldName)
-        @fire('title-changed', @get('title'))
+        title   = defaultOnEmpty(newName) ? oldName
+        if title isnt oldName
+          @set('title', title)
+          @fire('title-changed', title)
 
       return
 
