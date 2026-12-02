@@ -1,6 +1,24 @@
 import RactiveWidget from "./ractives/widget.js"
 import { trace } from "./trace-panel.js"
 
+widgetTypeNames = {
+  button:   "Button"
+, chooser:  "Chooser"
+, inputBox: "Input"
+, monitor:  "Monitor"
+, output:   "Output"
+, plot:     "Plot"
+, slider:   "Slider"
+, switch:   "Switch"
+, textBox:  "Note"
+, view:     "View"
+}
+
+# (String) => String
+widgetTypeName = (type) ->
+  baseType = type.replace(/^hnw(.)/, (_, c) -> c.toLowerCase())
+  if Object.hasOwn(widgetTypeNames, baseType) then widgetTypeNames[baseType] else "Widget"
+
 # (Ractive) => Unit
 handleContextMenu =
   (ractive) ->
@@ -66,7 +84,8 @@ handleContextMenu =
             @fire('lock-selection')
             reveal([
               { text: "Add to Selection", isEnabled: true, action: => @fire('add-to-selection', component) }
-            , { text: "Widget Options…" , isEnabled: true, action: => showWidgetOptions(); false }
+            , { text: "#{widgetTypeName(component.get('widget.type'))} Options…"
+              , isEnabled: true, action: => showWidgetOptions(); false }
             ])
           else
             showWidgetOptions()
