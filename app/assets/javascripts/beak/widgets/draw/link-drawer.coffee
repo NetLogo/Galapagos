@@ -86,19 +86,14 @@ drawLinkShape = (x, y, cx, cy, heading, color, thickness, linkShape, shape, ctx,
   else
     ctx.rotate(Math.PI)
 
-  # one pixel should == one patch (before scale) -- JTT 4/15/15
-  thicknessFactor = thickness / onePixel
-
-  if thickness <= 1
-    scale         = 1 / onePixel / 5
-    realThickness = thickness * 10
-  else
-    scale         = thicknessFactor / 2
-    realThickness = 0.5
+  patchSize    = 1 / onePixel
+  numLines     = linkShape.lines.filter((line) -> line['is-visible']).length
+  scale        = (thickness * Math.sqrt(patchSize / 2) + 2) * Math.max(1, numLines / 1.5)
+  strokePixels = Math.max(1, thickness * patchSize)
 
   ctx.scale(scale, scale)
 
-  drawShape(ctx, onePixel, color, shape, realThickness)
+  drawShape(ctx, onePixel, color, shape, strokePixels / scale)
 
   ctx.restore()
 
@@ -125,7 +120,8 @@ drawLink = (shapelist, link, end1, end2, worldShape, ctx, fontSize, font, isStam
 drawLinkLine = (
   shapelist,
   worldShape,
-  { color, size, heading, 'directed?': isDirected, shape: shapeName, label, 'label-color': labelColor },
+  { color, size, heading, thickness: linkThickness, 'directed?': isDirected, shape: shapeName, label,
+    'label-color': labelColor },
   thickness,
   ctx,
   isStamp,
@@ -169,7 +165,7 @@ drawLinkLine = (
         if isDirected and size > (.25 * worldShape.onePixel)
           dirIndicator = shape['direction-indicator']
           oneP         = worldShape.onePixel
-          drawLinkShape(x2, y2, controlX, controlY, heading, color, thickness, shape, dirIndicator, ctx, oneP)
+          drawLinkShape(x2, y2, controlX, controlY, heading, color, linkThickness, shape, dirIndicator, ctx, oneP)
 
         hasLabel = label?
         if hasLabel and not isStamp
