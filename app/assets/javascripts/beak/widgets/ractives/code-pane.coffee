@@ -24,6 +24,7 @@ RactiveCodePane = Ractive.extend({
     procedureNames:          {} # Object<String, Number>
     procedureNamesAsOptions: [] # Array[{value: String, label: String}]
     selectedProcedure:       null # String | null
+    lastAttemptedCode:       undefined # String
     autoCompleteStatus:      false # Boolean
   }
 
@@ -66,6 +67,7 @@ RactiveCodePane = Ractive.extend({
 
     # (Context, "user" | "system" | "blur") => Unit
     recompile: (_, source) ->
+      @set('lastAttemptedCode', @get('code'))
       @clearErrors()
       @_registerHintWords()
       if source isnt 'blur'
@@ -76,7 +78,8 @@ RactiveCodePane = Ractive.extend({
     'tab-blur': (context) ->
       target   = context.event.relatedTarget
       leftTab  = target? and not context.node.contains(target)
-      hasEdits = @get('code') isnt @get('lastCompiledCode')
+      code     = @get('code')
+      hasEdits = (code isnt @get('lastCompiledCode')) and (code isnt @get('lastAttemptedCode'))
       if leftTab and hasEdits and not @get('isReadOnly')
         @fire('recompile', 'blur')
       return
