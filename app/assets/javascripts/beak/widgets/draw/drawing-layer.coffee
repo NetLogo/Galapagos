@@ -8,6 +8,9 @@ rgbToCss = ([r, g, b]) -> "rgb(#{r}, #{g}, #{b})"
 compositingOperation = (mode) ->
   if mode is 'erase' then 'destination-out' else 'source-over'
 
+stampCompositingOperation = (stamp) ->
+  compositingOperation(if stamp.erase then 'erase' else 'normal')
+
 makeMockTurtleObject = ({ x: xcor, y: ycor, shapeName: shape, size, heading, color }) ->
   { xcor, ycor, shape, size, heading, color }
 
@@ -28,9 +31,9 @@ type DrawingEvent = { type: "clear-drawing" | "line" | "stamp-image" | "import-d
 Possible drawing events:
 { type: "clear-drawing" }
 { type: "line", fromX, fromY, toX, toY, rgb, size, penMode }
-{ type: "stamp-image", agentType: "turtle", stamp: {x, y, size, heading, color, shapeName, stampMode} }
+{ type: "stamp-image", agentType: "turtle", stamp: {x, y, size, heading, color, shapeName, erase} }
 { type: "stamp-image", agentType: "link", stamp: {
-    x1, y1, x2, y2, midpointX, midpointY, heading, color, shapeName, thickness, 'directed?', size, 'hidden?', stampMode,
+    x1, y1, x2, y2, midpointX, midpointY, heading, color, shapeName, thickness, 'directed?', size, 'hidden?', erase,
     destinationSize
   }
 }
@@ -144,7 +147,7 @@ class DrawingLayer extends Layer
     { model: { model, worldShape }, font: { fontFamily, fontSize } } = @_latestDepInfo
     mockTurtleObject = makeMockTurtleObject(turtleStamp)
     usePatchCoords(worldShape, @_ctx, (ctx) =>
-      useCompositing(compositingOperation(turtleStamp.stampMode), ctx, (ctx) =>
+      useCompositing(stampCompositingOperation(turtleStamp), ctx, (ctx) =>
         drawTurtle(
           worldShape,
           model.world.turtleshapelist,
@@ -163,7 +166,7 @@ class DrawingLayer extends Layer
     { model: { model, worldShape }, font: { fontFamily, fontSize } } = @_latestDepInfo
     mockLinkObject = makeMockLinkObject(linkStamp)
     usePatchCoords(worldShape, @_ctx, (ctx) =>
-      useCompositing(compositingOperation(linkStamp.stampMode), ctx, (ctx) =>
+      useCompositing(stampCompositingOperation(linkStamp), ctx, (ctx) =>
         drawLink(
           model.world.linkshapelist,
           mockLinkObject...,
