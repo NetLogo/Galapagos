@@ -12,9 +12,9 @@ makeMockTurtleObject = ({ x: xcor, y: ycor, shapeName: shape, size, heading, col
   { xcor, ycor, shape, size, heading, color }
 
 makeMockLinkObject = ({ x1, y1, x2, y2, shapeName, color, heading, size, 'directed?': isDirected
-                      , 'hidden?': isHidden, midpointX, midpointY, thickness }) ->
+                      , 'hidden?': isHidden, midpointX, midpointY, thickness, destinationSize }) ->
   end1 = { xcor: x1, ycor: y1 }
-  end2 = { xcor: x2, ycor: y2 }
+  end2 = { xcor: x2, ycor: y2, size: destinationSize }
 
   mockLink = { shape: shapeName, color, heading, size, 'directed?': isDirected
                 , 'hidden?': isHidden, midpointX, midpointY, thickness }
@@ -30,7 +30,8 @@ Possible drawing events:
 { type: "line", fromX, fromY, toX, toY, rgb, size, penMode }
 { type: "stamp-image", agentType: "turtle", stamp: {x, y, size, heading, color, shapeName, stampMode} }
 { type: "stamp-image", agentType: "link", stamp: {
-    x1, y1, x2, y2, midpointX, midpointY, heading, color, shapeName, thickness, 'directed?', size, 'hidden?', stampMode
+    x1, y1, x2, y2, midpointX, midpointY, heading, color, shapeName, thickness, 'directed?', size, 'hidden?', stampMode,
+    destinationSize
   }
 }
 { type: "import-drawing", imageBase64 }

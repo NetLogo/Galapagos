@@ -1,5 +1,6 @@
 import { netlogoColorToCSS } from "/colors.js"
 import { drawShape, drawLabel } from "./draw-shape.js"
+import { directionIndicatorPlacement, isTooSimpleToPaint } from "./link-indicator-placement.js"
 
 class Line
   constructor: (@x1, @y1, @x2, @y2) ->
@@ -16,11 +17,6 @@ traceCurvedLine = (x1, y1, x2, y2, cx, cy, ctx) =>
 shouldWrapInDim = (canWrap, dimensionSize, cor1, cor2) ->
   distance = Math.abs(cor1 - cor2)
   canWrap and distance > dimensionSize / 2
-
-calculateShortestLineAngle = (x1, y1, x2, y2) ->
-  shortestX = Math.min(x1 - x2, x2 - x1)
-  shortestY = Math.min(y1 - y2, y2 - y1)
-  Math.atan2(shortestY, shortestX)
 
 calculateComps = (x1, y1, x2, y2, size) ->
   # Comps are NetLogo magic. Taken from the source.
@@ -65,24 +61,13 @@ drawSubline = ({x1, y1, x2, y2}, dashPattern, thickness, color, isCurved, contro
   ctx.setLineDash([1, 0])
   ctx.restore()
 
-drawLinkShape = (x, y, cx, cy, heading, color, thickness, linkShape, shape, ctx, onePixel) ->
+drawLinkShape = ({ x, y, heading }, color, thickness, linkShape, shape, ctx, onePixel) ->
   ctx.save()
 
-  theta = calculateShortestLineAngle(x, y, cx, cy)
-
-  shiftCoefficientX = if x - cx > 0 then -1 else 1
-  shiftCoefficientY = if y - cy > 0 then -1 else 1
-
-  shift = onePixel * 20
-  sx    = x + shift * Math.abs(Math.cos(theta)) * shiftCoefficientX
-  sy    = y + shift * Math.abs(Math.sin(theta)) * shiftCoefficientY
-
-  shapeTheta = Math.atan2(sy - y, sx - x) - Math.PI / 2
-
-  ctx.translate(sx, sy)
+  ctx.translate(x, y)
 
   if linkShape['direction-indicator'].rotate
-    ctx.rotate(shapeTheta)
+    ctx.rotate((180 - heading) / 360 * 2 * Math.PI)
   else
     ctx.rotate(Math.PI)
 
@@ -105,9 +90,8 @@ drawLink = (shapelist, link, end1, end2, worldShape, ctx, fontSize, font, isStam
     { color, thickness } = link
     { xcor: x1, ycor: y1 } = end1
     { xcor: x2, ycor: y2 } = end2
+    destSize = end2.size ? 1
     { onePixel, wrapX, wrapY, worldWidth, worldHeight } = worldShape
-
-    theta = calculateShortestLineAngle(x1, y1, x2, y2)
 
     adjustedThickness = if thickness > onePixel then thickness else onePixel # LOL?
 
@@ -115,14 +99,15 @@ drawLink = (shapelist, link, end1, end2, worldShape, ctx, fontSize, font, isStam
     wrapY = shouldWrapInDim(wrapY, worldHeight, y1, y2)
 
     getWrappedLines(x1, y1, x2, y2, worldShape, wrapX, wrapY)
-    .forEach(drawLinkLine(shapelist, worldShape, link, adjustedThickness, ctx, isStamp, fontSize, font))
+    .forEach(drawLinkLine(shapelist, worldShape, link, adjustedThickness, destSize, ctx, isStamp, fontSize, font))
 
 drawLinkLine = (
   shapelist,
   worldShape,
-  { color, size, heading, thickness: linkThickness, 'directed?': isDirected, shape: shapeName, label,
-    'label-color': labelColor },
+  { color, size, thickness: linkThickness, 'directed?': isDirected, shape: shapeName, label
+  , 'label-color': labelColor },
   thickness,
+  destSize,
   ctx,
   isStamp,
   fontSize,
@@ -165,7 +150,10 @@ drawLinkLine = (
         if isDirected and size > (.25 * worldShape.onePixel)
           dirIndicator = shape['direction-indicator']
           oneP         = worldShape.onePixel
-          drawLinkShape(x2, y2, controlX, controlY, heading, color, linkThickness, shape, dirIndicator, ctx, oneP)
+          isSimple     = isTooSimpleToPaint(shape)
+          placement    = directionIndicatorPlacement(x1, y1, x2, y2, controlX, controlY, destSize, isSimple, oneP)
+          if placement?
+            drawLinkShape(placement, color, linkThickness, shape, dirIndicator, ctx, oneP)
 
         hasLabel = label?
         if hasLabel and not isStamp
