@@ -4,6 +4,26 @@
 
 <div class="inner-content" style="margin: 0 10%; text-align: justify;">
 
+    <h2 id="v2.16.3">December 15th 2026 - v2.16.3</h2>
+
+    <p>
+      The headline feature of this release is much-improved support for touch-based input devicees, such as iOS iPads and iPhones
+      and Android smartphones.  It's now possible to use the NetLogo Web authoring tools from a touch-based device.  We've taken
+      care to test out touch-based usage as much as possible, but there may be bugs.  If you notice anything strange while using
+      your touch-based device with NetLogo Web, please let us know at
+      <a href="https://forum.netlogo.org/c/bugs/5">the NetLogo Forum</a>.
+    </p>
+
+    <ul>
+      <li>The <code>stamp-erase</code> primitive will work as intended.</li>
+      <li>Link direction indicators will better match desktop's appearance in size and placement.</li>
+      <li>Automatic recompiles won't occur when the code already failed to compile and hasn't changed.</li>
+      <li>The model won't show as modified when the title editor is opened but unchanged.</li>
+      <li>Automatically-scaled plot limits will be rounded as they are in desktop, to avoid long decimals.</li>
+      <li>The <code>__set-line-thickness</clode> primitive will warn when used, so models that reference it can at least be run.
+        Models using it heavily will probably not look quite right.</li>
+    </ul>
+
     <h2 id="v2.16.2">November 16th 2026 - v2.16.2</h2>
 
     <p>
