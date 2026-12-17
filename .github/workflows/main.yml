@@ -20,6 +20,7 @@ jobs:
           distribution: 'liberica'
           java-version: '25.0'
           java-package: jdk+fx
+          cache: 'sbt'
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -37,10 +38,6 @@ jobs:
           sbt -v update compile
           sbt -v coffeelint test
 
-  # The deploy job builds from source instead of reusing artifacts from build-and-test.
-  # This prevents cache-poisoning attacks: a malicious PR could write arbitrary data
-  # into the shared cache, which deploy would then push to S3/CloudFront.
-  # Building from the trusted branch ref is slower but eliminates that vector.
   deploy:
     runs-on: ubuntu-latest
     needs: build-and-test
@@ -64,6 +61,7 @@ jobs:
           distribution: 'liberica'
           java-version: '25.0'
           java-package: jdk+fx
+          cache: 'sbt'
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
